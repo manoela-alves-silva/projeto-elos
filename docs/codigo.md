@@ -46,14 +46,18 @@ projeto-elos/
 └── frontend/
     ├── roteador.php              endereços limpos (/exposicoes, /exposicao/luz-e-memoria…)
     ├── .htaccess                 manda tudo para o roteador (menos assets/)
-    ├── index.php                 Início: números do painel e andamento por fase
+    ├── index.php                 Início: resumo da galeria, busca e andamento por fase
     ├── capa.php                  entrega a imagem de capa (só para quem está logado)
     ├── pages/
     │   ├── eventos.php           lista de exposições
     │   ├── evento_novo.php       nova exposição
-    │   ├── evento.php            a exposição: dados, datas, checklist, anexos
+    │   ├── evento.php            um evento (exposição ou projeto): dados, datas, checklist, anexos
     │   ├── apagar_exposicao.php  confirmação antes de apagar
+    │   ├── projeto_lista.php     lista dos eventos de um projeto (Cine Clube, Café Cultural…)
+    │   ├── projeto_novo.php      novo evento de um projeto
+    │   ├── partes/               cabeçalho e lateral dos eventos de projeto
     │   ├── agenda.php            calendário
+    │   ├── painel.php            painel ao vivo, para deixar num monitor
     │   ├── relatorio.php         relatório para imprimir
     │   ├── equipe.php            aprovar contas e trocar perfis (gestor)
     │   ├── minha_conta.php       dados da conta, senha e código de recuperação
@@ -61,12 +65,13 @@ projeto-elos/
     ├── src/
     │   ├── Api.php               conversa com a API, sessão e proteção CSRF
     │   ├── elos.php              funções usadas por várias telas
-    │   ├── Planejamento.php      junta datas e checklist de uma exposição
+    │   ├── Projetos.php          descreve cada projeto: ficha, nomes e checklist padrão
+    │   ├── Planejamento.php      junta datas e checklist de um evento
     │   ├── Fases.php             agrupa o checklist por fase (pela categoria), com cores
-    │   ├── Identidade.php        capa e cor de cada exposição
-    │   └── MenuLateral.php       menu (Início, Exposições, Calendário, Equipe)
-    ├── assets/css/               base.css + um CSS por tela
-    └── assets/js/elos.js
+    │   ├── Identidade.php        capa e cor de cada evento
+    │   └── MenuLateral.php       menu (Início, Calendário, Painel, Projetos e Gestão)
+    ├── assets/css/               base.css + um CSS por tela e por projeto
+    └── assets/js/                elos.js (telas de evento) e painel.js (painel ao vivo)
 
 storage/capas/                    imagens de capa das exposições (fora do git)
 docs/                             guias (como funciona, código, instalação, API, segurança, deploy)

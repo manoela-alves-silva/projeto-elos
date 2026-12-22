@@ -37,7 +37,7 @@ perfil pode usar.
 
 ### Vários pedidos de uma vez
 
-Na hospedagem atual, cada pedido à API abre um processo PHP novo. Por isso
+Na hospedagem usada no projeto (plano grátis da alwaysdata), cada pedido à API abre um processo PHP novo. Por isso
 as telas que precisam de muitos dados juntam os pedidos:
 
 - `/api/eventos/planejamento` traz as datas e o checklist de várias
