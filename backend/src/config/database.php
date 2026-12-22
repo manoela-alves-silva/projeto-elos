@@ -38,7 +38,7 @@ final class Database
 
     /**
      * Cria a configuração a partir das variáveis de ambiente DB_*.
-     * Este método não lê arquivos .env e não estabelece conexão por si só.
+     * Quem lê o backend/.env é o bootstrap.php; este método só usa o ambiente e não estabelece conexão por si só.
      */
     public static function fromEnvironment(): self
     {

@@ -105,21 +105,16 @@ foreach ($planosTodos as $plano) {
 usort($alertas, static fn(array $a, array $b): int => ($a['prazo'] ?? '') <=> ($b['prazo'] ?? ''));
 usort($minhas, static fn(array $a, array $b): int => ($a['prazo'] ?? '9999-12-31') <=> ($b['prazo'] ?? '9999-12-31'));
 
-// Números de todas as exposições em andamento, para o painel.
-$painel = ['exposicoes' => count($planos), 'pendentes' => 0, 'atrasadas' => 0, 'semana' => 0, 'concluidas' => 0, 'total' => 0];
-foreach ($planos as $plano) {
-    $r = $plano->resumo();
-    $painel['pendentes'] += $r['pendentes'];
-    $painel['atrasadas'] += $r['atrasadas'];
-    $painel['concluidas'] += $r['concluidas'];
-    $painel['total'] += $r['total'];
+// Números de todos os eventos em andamento (exposições e projetos).
+$painel = ['atrasadas' => 0, 'semana' => 0];
+foreach ($planosTodos as $plano) {
+    $painel['atrasadas'] += $plano->resumo()['atrasadas'];
     foreach ($plano->necessidades ?? [] as $tarefa) {
         if (Planejamento::estadoNecessidade($tarefa) === 'pendente' && !empty($tarefa['prazo']) && diasAte((string) $tarefa['prazo']) <= 7) {
             $painel['semana']++;
         }
     }
 }
-$painel['percentual'] = $painel['total'] > 0 ? (int) round($painel['concluidas'] * 100 / $painel['total']) : 0;
 
 // Saudação útil: quantos itens estão atrasados e quantos vencem hoje,
 // em todos os projetos da galeria.
@@ -164,6 +159,22 @@ $infoDoEvento = static function (Planejamento $plano) use ($fichas): array {
     ];
 };
 
+// Busca (?q=): em todos os eventos da galeria, inclusive os encerrados.
+$buscando = is_string($_GET['q'] ?? null);
+$busca = $buscando ? trim($_GET['q']) : '';
+$encontrados = [];
+if ($busca !== '') {
+    foreach ($todosEventos ?? [] as $evento) {
+        $projeto = Projetos::dados(Projetos::doEvento($evento));
+        $nome = Projetos::tituloDoEvento($projeto, $fichas[(int) $evento['id']] ?? null, (string) ($evento['titulo'] ?? ''));
+        $texto = implode(' ', [$nome, $evento['titulo'] ?? '', $projeto['nome'], $evento['local_nome'] ?? '', $evento['responsavel_nome'] ?? '']);
+
+        if (mb_stripos($texto, $busca) !== false) {
+            $encontrados[] = ['evento' => $evento, 'nome' => $nome, 'projeto' => $projeto['nome']];
+        }
+    }
+}
+
 if ($foco !== null) {
     $resumo = $foco->resumo();
     $fasesFoco = Fases::agrupar($foco->necessidades ?? []);
@@ -189,10 +200,10 @@ if ($foco !== null) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-11-01">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-22">
     <link rel="stylesheet" href="assets/css/dashboard.css?v=2026-11-01">
     <link rel="stylesheet" href="assets/css/planejamento.css?v=2026-10-29">
-    <link rel="stylesheet" href="assets/css/inicio.css?v=2026-11-01">
+    <link rel="stylesheet" href="assets/css/inicio.css?v=2026-12-22">
     <!-- Ícone do ELOS na aba do navegador, no celular e no app instalado. -->
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/img/icone-32.png" sizes="32x32" type="image/png">
@@ -209,9 +220,9 @@ if ($foco !== null) {
     <main class="main-content">
 
         <header class="topbar">
-            <form class="topbar-search" action="exposicoes" method="get" role="search">
+            <form class="topbar-search<?= $buscando ? ' busca-aberta' : '' ?>" action="./" method="get" role="search">
                 <span class="search-icon">⌕</span>
-                <input type="search" name="q" placeholder="Buscar exposição…" aria-label="Buscar exposição">
+                <input type="search" name="q" placeholder="Buscar evento…" aria-label="Buscar evento" value="<?= esc($busca) ?>">
             </form>
 
             <div class="topbar-actions">
@@ -240,29 +251,58 @@ if ($foco !== null) {
                 <div class="aviso aviso-erro" role="alert">Não foi possível falar com o servidor do ELOS. Recarregue a página em instantes.</div>
             <?php endif; ?>
 
+            <?php if ($busca !== ''): ?>
+                <article class="panel busca-resultado" aria-label="Resultado da busca">
+                    <div class="panel-header">
+                        <h2>Busca por “<?= esc($busca) ?>”</h2>
+                        <a href="./" class="text-link">Limpar</a>
+                    </div>
+                    <?php if ($encontrados === []): ?>
+                        <p class="lateral-vazio">Nenhum evento encontrado.</p>
+                    <?php else: ?>
+                        <ul class="lista-minhas">
+                            <?php foreach ($encontrados as $achado): ?>
+                                <li>
+                                    <a href="<?= esc(linkExposicao((int) $achado['evento']['id'])) ?>">
+                                        <strong><?= esc($achado['nome']) ?></strong>
+                                        <span><?= esc($achado['projeto']) ?> · <?= esc(rotuloStatusEvento((string) ($achado['evento']['status'] ?? ''))) ?></span>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </article>
+            <?php endif; ?>
+
             <section class="welcome-section">
                 <div>
                     <p class="eyebrow">Galeria de Arte La Salle</p>
                     <h1>Olá, <?= esc($usuario['primeiroNome']) ?>.</h1>
-                    <p class="resumo-do-dia"><?= esc($foco !== null ? $resumoDoDia : 'Vamos dar movimento às exposições.') ?></p>
+                    <p class="resumo-do-dia"><?= esc($planosTodos !== [] ? $resumoDoDia : 'Vamos dar movimento à galeria.') ?></p>
                 </div>
                 <div class="acoes-cabecalho">
                     <?php if ($usuario['podeGerenciar']): ?>
-                        <a href="nova-exposicao" class="primary-button"><span>+</span> Nova exposição</a>
+                        <details class="novo-evento">
+                            <summary class="primary-button"><span>+</span> Novo evento</summary>
+                            <ul>
+                                <li><a href="nova-exposicao">Exposição</a></li>
+                                <?php foreach (Projetos::comArea() as $chave): ?>
+                                    <?php $projetoNovo = Projetos::dados($chave); ?>
+                                    <li><a href="<?= esc($projetoNovo['lista'] . '/' . $projetoNovo['rota_nova']) ?>"><?= esc($projetoNovo['nome']) ?></a></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </details>
                     <?php endif; ?>
                 </div>
             </section>
 
-            <?php if ($foco === null): ?>
+            <?php if ($planosTodos === []): ?>
 
                 <article class="panel">
                     <div class="empty-state large">
                         <div class="empty-icon">▣</div>
-                        <h2>Nenhuma exposição em andamento</h2>
-                        <p>Crie uma exposição e diga o que ela precisa. O ELOS organiza as datas, o calendário e as pendências.</p>
-                        <?php if ($usuario['podeGerenciar']): ?>
-                            <a href="nova-exposicao" class="primary-button"><span>+</span> Nova exposição</a>
-                        <?php endif; ?>
+                        <h2>Nenhum evento em andamento</h2>
+                        <p>Crie um evento e diga o que ele precisa. O ELOS organiza as datas, o calendário e as pendências.</p>
                     </div>
                 </article>
 
@@ -301,6 +341,7 @@ if ($foco !== null) {
                 </section>
 
                 <!-- A PAREDE: cada exposição como um quadro, com a etiqueta de museu -->
+                <?php if ($planos !== []): ?>
                 <section class="galeria-parede" aria-label="Exposições em cartaz e em preparação">
                     <p class="galeria-parede-titulo">Em cartaz e em preparação</p>
                     <div class="galeria-quadros">
@@ -330,6 +371,7 @@ if ($foco !== null) {
                         <?php endforeach; ?>
                     </div>
                 </section>
+                <?php endif; ?>
 
                 <!-- TRÊS NÚMEROS: o que pede ação. Cada um diz de onde vem e
                      leva para a lista. -->
@@ -338,7 +380,7 @@ if ($foco !== null) {
                         <svg class="numero-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>
                         <span class="numero-texto">
                             <span class="painel-rotulo">Atrasadas</span>
-                            <small>nas exposições em andamento</small>
+                            <small>nos eventos em andamento</small>
                         </span>
                         <strong><?= $painel['atrasadas'] ?></strong>
                     </a>
@@ -354,7 +396,7 @@ if ($foco !== null) {
                         <svg class="numero-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
                         <span class="numero-texto">
                             <span class="painel-rotulo">Próximos 7 dias</span>
-                            <small>com prazo nas exposições</small>
+                            <small>itens com prazo chegando</small>
                         </span>
                         <strong><?= $painel['semana'] ?></strong>
                     </a>
@@ -365,6 +407,15 @@ if ($foco !== null) {
                 <div class="inicio-grade">
 
                     <div class="inicio-principal">
+
+                        <?php if ($foco === null): ?>
+                            <article class="panel">
+                                <div class="empty-state">
+                                    <div class="empty-icon">▣</div>
+                                    <p>Nenhuma exposição em andamento. Os outros eventos da galeria estão ao lado e no calendário.</p>
+                                </div>
+                            </article>
+                        <?php else: ?>
 
                         <!-- A EXPOSIÇÃO EM ACOMPANHAMENTO -->
                         <article id="foco" class="foco identidade<?= Identidade::urlCapa($foco->evento) !== null ? ' com-capa' : '' ?>" style="<?= esc(Identidade::estilo($foco->evento, 640)) ?>">
@@ -511,6 +562,8 @@ if ($foco !== null) {
                                 </ol>
                             <?php endif; ?>
                         </article>
+
+                        <?php endif; ?>
 
                     </div>
 

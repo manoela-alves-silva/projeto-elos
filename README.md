@@ -2,18 +2,26 @@
 
 **Eventos que conectam pessoas, ideias e oportunidades.**
 
-O ELOS é um sistema web que organiza as exposições e os outros eventos da
-Galeria de Arte La Salle (Unilasalle-RJ): Cine Clube, Café Cultural, Arte
-ao Ar Livre e Amostra de Talentos. Antes, as informações de cada evento
-ficavam espalhadas em planilhas, documentos e conversas. Agora ficam todas
-num lugar só, e o próprio sistema avisa o que está atrasado ou perto do
-prazo, inclusive num painel ao vivo para deixar aberto num monitor.
+> 🎓 **Projeto universitário**, feito no 2º semestre da faculdade, na
+> matéria de **Projeto Integrador**. Hoje está aqui como portfólio: o
+> sistema não está mais no ar, mas dá para ver como ele funciona nos GIFs abaixo ou
+> [rodar no seu computador](#rodando-no-seu-computador).
 
-🔗 **Veja no ar:** [projeto-elos.alwaysdata.net](https://projeto-elos.alwaysdata.net)
+O ELOS é um sistema web para organizar **todos os eventos** da Galeria de
+Arte La Salle, do Unilasalle-RJ: exposições, Cine Clube, Café Cultural,
+Arte ao Ar Livre e Amostra de Talentos.
+
+**O problema:** as informações de cada evento ficavam espalhadas em
+planilhas, documentos e conversas. **A solução:** um lugar só, com datas,
+checklist, anexos e histórico de cada evento, que avisa sozinho o que está
+atrasado ou perto do prazo.
+
+**Como evoluiu:** a primeira versão cuidava só das exposições. Depois
+ampliei o sistema para os outros eventos da galeria, com um painel ao vivo
+para deixar aberto num monitor. A galeria usou o ELOS por um tempo.
+
+👩‍💻 **O que eu fiz:** telas, banco de dados, API, segurança e hospedagem.
 · 💼 **Contato:** [LinkedIn: Manoela Silva](https://www.linkedin.com/in/manoela-silva-592641221/)
-
-> Projeto desenvolvido sozinha por mim: telas, banco de dados, API,
-> segurança e hospedagem.
 
 ![Visão geral do ELOS: login, página inicial, exposição, Cine Clube e calendário](docs/gifs/visao-geral.gif)
 
@@ -26,12 +34,13 @@ prazo, inclusive num painel ao vivo para deixar aberto num monitor.
 ### Início com cara de galeria
 
 O Início abre com um **resumo do dia** (quantos itens estão atrasados e
-quantos vencem hoje) e com a parede **"Em cartaz"**: as exposições
-penduradas como quadros, com etiqueta de museu. Embaixo, os números de todas as
-exposições em andamento, a exposição em destaque com o **andamento de
-cada fase**, os alertas e os próximos eventos dos outros projetos.
+quantos vencem hoje, somando todos os eventos) e com a parede
+**"Em cartaz"**: as exposições penduradas como quadros, com etiqueta de
+museu. Embaixo, os números de todos os eventos em andamento, a exposição
+em destaque com o **andamento de cada fase**, os alertas e os próximos
+eventos dos outros projetos. A busca encontra qualquer evento da galeria.
 
-![Início com a parede de exposições, os números, os alertas e o andamento por fase](docs/gifs/inicio.gif)
+![Início com o botão Novo evento, a parede de exposições, os números, os alertas, o andamento por fase e a busca](docs/gifs/inicio.gif)
 
 ### Um espaço para cada projeto
 
@@ -65,7 +74,7 @@ e mostra qual exposição está lá.
 
 ### Acompanhar o checklist
 
-Cada exposição tem uma lista do que precisa ser feito, organizada em
+Cada evento tem uma lista do que precisa ser feito, organizada em
 **fases** (Curadoria, Montagem, Divulgação…), cada uma com a sua cor e o
 seu progresso. Filtros no topo mostram só uma fase ou só o que vence nos
 próximos 7 dias. É só marcar o item como feito, e o progresso se
@@ -74,9 +83,9 @@ atualiza. Um item que passa da data sem ser concluído aparece como
 
 ![Filtrando o checklist por fase, marcando um item como feito e adicionando outro](docs/gifs/checklist.gif)
 
-### Cada exposição com a sua identidade
+### Cada evento com a sua identidade
 
-Cada exposição pode ter uma **imagem de capa** e uma cor. A imagem aparece
+Cada evento pode ter uma **imagem de capa** e uma cor. A imagem aparece
 nos cards e some num degradê, sem atrapalhar a leitura. Ao enviar a
 imagem, o ELOS sugere uma cor tirada dela.
 
@@ -115,6 +124,41 @@ Pendências e Calendário) ficam fixos embaixo da tela.
 
 ---
 
+## Por dentro do sistema
+
+São duas aplicações separadas, feitas em PHP puro. O navegador só conversa
+com as telas; as telas pedem os dados à API, e só a API fala com o banco:
+
+```text
+Navegador ──► TELAS (frontend/) ──► API em JSON (backend/) ──► MySQL
+                                    │
+                                    ├─ rotas          quem pode fazer o quê
+                                    ├─ controllers    validação e regras
+                                    ├─ repositories   consultas SQL
+                                    └─ services       login, sessão, histórico
+```
+
+Exposições e projetos usam **o mesmo motor**: checklist, datas, anexos,
+histórico, calendário e relatório são um código só. O que muda em cada
+projeto (ficha, textos, checklist padrão e visual) fica descrito num lugar
+só, então dá para criar um projeto novo sem refazer o sistema.
+
+O banco tem 15 tabelas. O caminho completo de um clique, da tela até o
+banco, está em [Como o código está organizado](docs/codigo.md).
+
+## Desafios que resolvi
+
+| Desafio | Como resolvi |
+|---------|--------------|
+| **O sistema nasceu só para exposições**, mas a galeria tem outros eventos | Generalizei o que já existia em vez de copiar telas: cada tipo de evento aponta para um projeto, com ficha e visual próprios |
+| **Situações desatualizadas**, porque alguém esquece de mudar | O sistema calcula pelas datas se o evento está em planejamento, em andamento ou concluído, e quais itens estão atrasados |
+| **Dois eventos no mesmo lugar** | Aviso antes de salvar, sem bloquear, porque às vezes dividir o espaço é de propósito |
+| **Página da exposição lenta**, com 12 pedidos à API | Criei uma rota que responde várias leituras de uma vez: virou 1 pedido |
+| **Hospedagem grátis com um processo PHP só**, em que as telas e a API travavam uma à outra | As telas passaram a executar a API diretamente no servidor, sem pedido HTTP |
+| **Monitor da galeria sem a conta de ninguém** | Link secreto só de leitura; o banco guarda só o hash do código, e gerar outro derruba o anterior |
+
+---
+
 ## O que eu usei e aprendi
 
 | Área | O que tem no projeto |
@@ -126,8 +170,8 @@ Pendências e Calendário) ficam fixos embaixo da tela.
 | **Tempo real** | painel ao vivo que se atualiza sozinho, com link secreto só de leitura para um monitor |
 | **Login e permissões** | dois perfis (gestor e colaborador), aprovação de contas, "Entrar com Google" (OAuth), código para recuperar a senha |
 | **Segurança** | senhas com hash, proteção contra CSRF e XSS, limite de tentativas de login, conferência do tipo real dos anexos |
-| **Hospedagem** | no ar na alwaysdata, com HTTPS. Também deixei modelos de configuração para Nginx e Apache |
-| **Git** | trabalho em branches e commits descritivos (`feat`, `fix`, `docs`…) |
+| **Hospedagem** | ficou no ar na alwaysdata, com HTTPS, durante o projeto. Deixei também modelos de configuração para Nginx e Apache |
+| **Git** | trabalho em branches, pull requests e commits descritivos (`feat`, `fix`, `docs`…) |
 
 ---
 
@@ -158,12 +202,12 @@ completo, com Google e banco antigo, está em
 
 | Guia | O que explica |
 |------|---------------|
-| [Como o ELOS funciona](docs/como-funciona.md) | as exposições e os projetos, o painel ao vivo, as regras de negócio e os perfis (gestor e colaborador) |
+| [Como o ELOS funciona](docs/como-funciona.md) | os eventos e os projetos da galeria, o painel ao vivo, as regras de negócio e os perfis (gestor e colaborador) |
 | [Como o código está organizado](docs/codigo.md) | as duas aplicações, as pastas, o caminho de um clique da tela até o banco e as combinações para mexer no código |
 | [Rodando no seu computador](docs/instalacao.md) | instalação passo a passo, migrações e configurações |
 | [API](docs/api.md) | todas as rotas do backend e quem pode usar cada uma |
 | [Segurança](docs/seguranca.md) | senhas, CSRF, XSS, limite de tentativas, anexos e cabeçalhos |
-| [Colocando no ar](docs/deploy.md) | VPS, hospedagem compartilhada e alwaysdata (onde o ELOS está hoje) |
+| [Colocando no ar](docs/deploy.md) | VPS, hospedagem compartilhada e alwaysdata (onde o ELOS ficou no ar) |
 
 ---
 
@@ -177,5 +221,5 @@ CLAREZA → ORGANIZAÇÃO → FUNCIONALIDADE → EXPERIÊNCIA DE USO
 
 ---
 
-Feito por **Manoela Silva** ·
+Projeto universitário (Projeto Integrador, 2º semestre), feito por **Manoela Silva** ·
 [LinkedIn](https://www.linkedin.com/in/manoela-silva-592641221/)

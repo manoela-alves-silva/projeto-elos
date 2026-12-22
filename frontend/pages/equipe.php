@@ -149,7 +149,7 @@ $linha = static function (array $pessoa) use ($usuario, $unicoGestor): void {
                 <summary class="botao-secundario">Deixar de ser gestor(a)</summary>
                 <form method="post" class="equipe-confirmar">
                     <?= \Elos\Frontend\campoCsrf() ?>
-                    <p>Você deixa de criar e editar exposições e de acessar esta tela.</p>
+                    <p>Você deixa de criar e editar eventos e de acessar esta tela.</p>
                     <input type="hidden" name="usuario_id" value="<?= $id ?>">
                     <input type="hidden" name="nome" value="<?= esc($pessoa['nome']) ?>">
                     <input type="hidden" name="perfil" value="COLABORADOR">
@@ -205,7 +205,7 @@ $linha = static function (array $pessoa) use ($usuario, $unicoGestor): void {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/base.css?v=2026-11-01">
+    <link rel="stylesheet" href="../assets/css/base.css?v=2026-12-22">
     <link rel="stylesheet" href="../assets/css/dashboard.css?v=2026-11-01">
     <link rel="stylesheet" href="../assets/css/planejamento.css?v=2026-10-29">
     <link rel="stylesheet" href="../assets/css/equipe.css?v=2026-10-29">
@@ -244,7 +244,7 @@ $linha = static function (array $pessoa) use ($usuario, $unicoGestor): void {
                     <p class="eyebrow">Equipe</p>
                     <h1>
                         Quem usa o ELOS
-                        <span>Gestores organizam as exposições e a equipe. Colaboradores acompanham o que está com eles.</span>
+                        <span>Gestores organizam os eventos e a equipe. Colaboradores acompanham o que está com eles.</span>
                     </h1>
                 </div>
             </section>

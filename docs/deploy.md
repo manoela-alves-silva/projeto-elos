@@ -1,5 +1,8 @@
 # Colocando no ar
 
+> O ELOS foi um projeto universitário e não está mais no ar. Este guia
+> registra como ele foi hospedado e serve para quem quiser publicar uma cópia.
+
 Como publicar o ELOS: o que vale para qualquer hospedagem e três jeitos de hospedar.
 
 [← Voltar para o README](../README.md)
@@ -62,15 +65,15 @@ api-elos.seusite.com.br  → pasta backend/public/
 
 > O `backend/.env` com as senhas fica só no servidor, nunca no git.
 
-## Opção C: alwaysdata (grátis), onde o ELOS está hoje
+## Opção C: alwaysdata (grátis), onde o ELOS ficou no ar
 
-- Site PHP `projeto-elos.alwaysdata.net`, com a raiz em `elos/frontend/`.
+- Site PHP com a raiz em `elos/frontend/`.
 - O plano grátis tem **um processo PHP só**. Por isso o frontend não
   consegue chamar a API por HTTP: ela ficaria esperando um processo livre
   e responderia com erro 503. A solução foi colocar
   `ELOS_API_CGI=/usr/bin/php-cgi` no `backend/.env` do servidor. Assim o
   frontend roda a API diretamente, e ela nem precisa de endereço público.
-- Banco MySQL `projeto-elos_elos`, criado pelo painel e importado com o
+- Banco MySQL criado pelo painel e importado com o
   `elos.sql` sem as linhas `CREATE DATABASE`/`USE`.
 - Para atualizar: enviar `backend/` e `frontend/` por SSH (sem o `.env` e
   sem as pastas `storage/`). Se houver migração nova em

@@ -4,14 +4,16 @@ O que o sistema faz, as regras que ele segue e quem pode fazer o quê.
 
 [← Voltar para o README](../README.md)
 
-## Tudo gira em torno da exposição
+## Tudo gira em torno do evento
 
-Cada informação pertence a uma exposição, e as outras telas são
-montadas automaticamente a partir dela:
+Um evento pode ser uma exposição, uma sessão do Cine Clube, um encontro do
+Café Cultural, uma atividade do Arte ao Ar Livre ou uma edição da Amostra de
+Talentos. Cada informação pertence a um evento, e as outras telas são
+montadas automaticamente a partir dele:
 
 ```text
                  ┌──────────────┐
-                 │  EXPOSIÇÃO   │  nome, tipo, responsável, local, cursos
+                 │    EVENTO    │  nome, tipo, responsável, local, cursos
                  └──────┬───────┘
         ┌───────────────┼────────────────┐
         ▼               ▼                ▼
@@ -30,12 +32,12 @@ montadas automaticamente a partir dela:
   ser feito, com categoria, data, horário, responsável, prioridade e
   observações. O responsável pode ser qualquer pessoa, mesmo sem conta no
   sistema (um técnico, um setor, alguém de fora).
-- O **Início** soma todas as exposições em andamento e mostra a exposição
+- O **Início** soma todos os eventos em andamento e mostra a exposição
   que está sendo acompanhada: o andamento de cada fase, as próximas
   atividades e o que está pendente.
 - As **fases** saem da categoria de cada item do checklist (Curadoria,
   Montagem, Divulgação…), agrupadas em cinco etapas com cores próprias.
-- O **Calendário** junta as datas das exposições e dos itens do checklist.
+- O **Calendário** junta as datas dos eventos e dos itens do checklist.
 - O **Relatório** gera uma versão pronta para imprimir de cada evento
   (exposições e projetos), com o checklist agrupado por fase e o
   andamento de cada um. Dá para escolher o projeto e o evento.
@@ -136,7 +138,8 @@ A lista de Exposições só mostra exposições. O Início abre com um resumo
 do dia ("2 itens atrasados e 1 para hoje", contando todos os projetos) e
 tem as exposições em destaque (a parede "Em cartaz", com cada exposição como um quadro) e,
 na lateral, os próximos eventos dos outros projetos; os alertas valem
-para todos. O Calendário, o Relatório e o painel ao vivo mostram tudo da
+para todos. Os números, a busca e o botão **Novo evento** também valem
+para a galeria inteira, mesmo quando não há exposição em andamento. O Calendário, o Relatório e o painel ao vivo mostram tudo da
 galeria; no Calendário e no Relatório dá para escolher o projeto.
 
 ### Painel ao vivo
@@ -202,8 +205,8 @@ de prioridade alta com data próxima aparecem como alerta no Início.
 
 | Perfil          | O que pode fazer                                                   |
 |-----------------|--------------------------------------------------------------------|
-| **Gestor**      | cria e edita exposições e checklist, aprova contas e cuida da equipe |
-| **Colaborador** | acompanha as exposições e marca como feitos os itens que estão com ele |
+| **Gestor**      | cria e edita eventos e checklist, aprova contas e cuida da equipe |
+| **Colaborador** | acompanha os eventos e marca como feitos os itens que estão com ele |
 
 Também existe o perfil `ADMIN` no banco, com os mesmos poderes do gestor.
 Ele não pode ser alterado nem excluído pela tela Equipe.
