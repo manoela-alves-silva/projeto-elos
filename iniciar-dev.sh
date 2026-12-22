@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sobe os dois servidores do ELOS no seu computador (desenvolvimento).
 # As variáveis do banco vêm de backend/.env (copie de backend/.env.example).
-# O PHP continua sem ler .env: quem lê é este script, antes de subir.
+# O PHP também lê esse arquivo sozinho; carregar aqui só garante os mesmos
+# valores nos dois servidores.
 set -euo pipefail
 cd "$(dirname "$0")"
 

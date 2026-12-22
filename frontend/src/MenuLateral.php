@@ -30,9 +30,9 @@ namespace Elos\Frontend;
 final class MenuLateral
 {
     /**
-     * O ELOS é organizado pela exposição: tudo (checklist, visitas,
-     * transportes, documentos) fica dentro dela. Por isso o menu tem
-     * só o que não pertence a uma exposição específica.
+     * O ELOS é organizado pelo evento: tudo (checklist, visitas,
+     * transportes, documentos) fica dentro dele. Por isso o menu tem
+     * só o que não pertence a um evento específico.
      *
      * Destino relativo à raiz do site.
      */
@@ -107,7 +107,7 @@ final class MenuLateral
             <?= self::icone('menu') ?>
         </button>
         <a href="<?= self::escapar($hrefInicio) ?>" class="menu-celular-logo" aria-label="ELOS, início">EL<span>O</span>S</a>
-        <a href="<?= self::escapar(self::href('exposicoes')) ?>" class="menu-celular-botao" aria-label="Buscar exposição">
+        <a href="<?= self::escapar(self::href('?q=')) ?>" class="menu-celular-botao" aria-label="Buscar evento">
             <?= self::icone('busca') ?>
         </a>
     </header>

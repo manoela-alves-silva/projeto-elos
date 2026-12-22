@@ -1043,6 +1043,49 @@ a.painel-numero:hover {
     display: none;
 }
 
+/* Botão "Novo evento": abre a lista com as exposições e os projetos */
+.novo-evento {
+    position: relative;
+}
+
+.novo-evento > ul {
+    position: absolute;
+    top: calc(100% + var(--sp-4));
+    right: 0;
+    z-index: 20;
+
+    min-width: 210px;
+    padding: var(--sp-4) 0;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+
+    list-style: none;
+}
+
+.novo-evento li a {
+    display: block;
+
+    padding: var(--sp-12) var(--sp-16);
+
+    color: var(--navy);
+
+    font-size: var(--fs-13);
+    font-weight: 600;
+}
+
+.novo-evento li a:hover,
+.novo-evento li a:focus-visible {
+    background: var(--turquoise-light);
+}
+
+.busca-resultado {
+    margin-bottom: var(--sp-24);
+}
+
 /* "Para você" só aparece no celular, antes da galeria */
 .para-voce {
     display: none;
@@ -1056,6 +1099,12 @@ a.painel-numero:hover {
 
 @media (max-width: 700px) {
     .welcome-section .acoes-cabecalho {
+        width: 100%;
+    }
+
+    .novo-evento,
+    .novo-evento > summary,
+    .novo-evento > ul {
         width: 100%;
     }
 

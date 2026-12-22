@@ -762,7 +762,7 @@ a.sidebar-user small {
 
     /* A barra de cima de cada tela só fica quando tem algo além da
        pessoa (busca, voltar, filtro); a pessoa já está no menu. */
-    .topbar:not(:has(.voltar, .text-link, .filtro-exposicao, #buscaExposicoes)) {
+    .topbar:not(:has(.voltar, .text-link, .filtro-exposicao, .busca-aberta, #buscaExposicoes)) {
         display: none;
     }
 }
